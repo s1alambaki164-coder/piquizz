@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Pi Quiz</title>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --panel: rgba(255, 255, 255, 0.95);
+      --text: #2d3748;
+      --muted: #718096;
+      --accent: #4299e1;
+      --green: #48bb78;
+      --red: #f56565;
+      --yellow: #ed8936;
+      --shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    main {
+      width: min(600px, 100%);
+      max-height: calc(100vh - 2rem);
+      padding: 1rem;
+      border-radius: var(--radius);
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+      position: relative;
+      animation: fadeIn 0.5s ease-out;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(102, 126, 234, 0.5) transparent;
+    }
+
+    main::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    main::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    main::-webkit-scrollbar-thumb {
+      background: rgba(102, 126, 234, 0.5);
+      border-radius: 3px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      letter-spacing: -0.03em;
+      text-align: center;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: slideIn 0.6s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .subtitle {
+      margin: 0.3rem 0 1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .card {
+      padding: 1rem 1.2rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 2px solid rgba(102, 126, 234, 0.2);
+      margin-bottom: 1rem;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      animation: cardAppear 0.4s ease-out;
+    }
+
+    @keyframes cardAppear {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .question {
+      font-size: 1.2rem;
+      line-height: 1.4;
+      margin-bottom: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .answers {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    button {
+      padding: 0.7rem 1rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: left 0.5s;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    button:hover::before {
+      left: 100%;
+    }
+
+    button:active {
+      transform: translateY(-1px);
+    }
+
+    button.correct {
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      color: white;
+      animation: correctPulse 0.6s ease-out;
+    }
+
+    @keyframes correctPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    button.wrong {
+      background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+      color: white;
+      animation: wrongShake 0.5s ease-out;
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .scoreboard {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .footer {
+      margin-top: 0.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      line-height: 1.2;
+    }
+
+    .music-toggle {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      z-index: 100;
+    }
+
+    .music-toggle button {
+      padding: 0.5rem 0.8rem;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
+      color: white;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .music-toggle button:hover {
+      transform: scale(1.05);
+    }
+
+    .music-toggle button.muted {
+      background: linear-gradient(135deg, rgba(200, 50, 50, 0.8), rgba(180, 40, 40, 0.8));
+    }
+
+    .progress {
+      width: 100%;
+      height: 6px;
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 3px;
+      margin-bottom: 0.8rem;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      width: 0%;
+      transition: width 0.3s ease;
+      border-radius: 4px;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 600px) {
+      main { padding: 2rem 1.5rem; }
+      h1 { font-size: 1.8rem; }
+      .question { font-size: 1.1rem; }
+      button { padding: 0.8rem 1.2rem; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="music-toggle">
+      <button id="muteBtn" title="Toggle sound">🔊 Sound ON</button>
+    </div>
+
+    <h1>Pi Quiz</h1>
+    <p class="subtitle">Answer questions about π, digits, and fun facts. Try to get the highest streak!</p>
+
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <section class="card" aria-live="polite">
+      <div class="question" id="question">Loading question…</div>
+      <div class="answers" id="answers"></div>
+    </section>
+
+    <div class="scoreboard">
+      <div>Score: <strong id="score">0</strong></div>
+      <div>Streak: <strong id="streak">0</strong></div>
+      <div>Best: <strong id="best">0</strong></div>
+    </div>
+
+    <div class="footer">Tip: Keep your streak going for bonus points! 🎉</div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'pi-quiz-best';
+    const SOUND_ENABLED_KEY = 'pi-quiz-sound-enabled';
+
+    const muteBtn = document.getElementById('muteBtn');
+    let soundEnabled = JSON.parse(localStorage.getItem(SOUND_ENABLED_KEY) !== 'false');
+
+    // Web Audio API context
+    let audioContext = null;
+    let ambientPlayed = false;
+    
+    function getAudioContext() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      return audioContext;
+    }
+
+    function playAmbientTone() {
+      if (!soundEnabled || ambientPlayed) return;
+      ambientPlayed = true;
+      try {
+        const ctx = getAudioContext();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const osc3 = ctx.createOscillator();
+        const gain = ctx.createGain();
+        
+        osc1.connect(gain);
+        osc2.connect(gain);
+        osc3.connect(gain);
+        gain.connect(ctx.destination);
+
+        // Harmonic notes: C (130.8), E (164.8), G (196)
+        osc1.frequency.value = 130.81; // C3
+        osc2.frequency.value = 164.81; // E3
+        osc3.frequency.value = 196.00; // G3
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+        osc3.type = 'sine';
+
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 4);
+
+        osc1.start(ctx.currentTime);
+        osc2.start(ctx.currentTime);
+        osc3.start(ctx.currentTime);
+        osc1.stop(ctx.currentTime + 4);
+        osc2.stop(ctx.currentTime + 4);
+        osc3.stop(ctx.currentTime + 4);
+      } catch (e) {}
+    }
+
+    function playCorrectSound() {
+      if (!soundEnabled) return;
+      playAmbientTone(); // Ensure ambient tone plays on first interaction
+      try {
+        const ctx = getAudioContext();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        // Play ascending notes: Mi(329Hz) -> Sol(392Hz) -> Do(523Hz)
+        const notes = [329.63, 392.00, 523.25];
+        const delay = ctx.currentTime;
+        
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          
+          osc.frequency.value = freq;
+          osc.type = 'sine';
+          
+          gain.gain.setValueAtTime(0.25, delay + i * 0.12);
+          gain.gain.setValueAtTime(0, delay + i * 0.12 + 0.15);
+          
+          osc.start(delay + i * 0.12);
+          osc.stop(delay + i * 0.12 + 0.15);
+        });
+      } catch (e) {}
+    }
+
+    function playWrongSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        // Descending sad tones: Sol(392Hz) -> Mi(329Hz) -> Do(261Hz)
+        const notes = [392.00, 329.63, 261.63];
+        const delay = ctx.currentTime;
+        
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          
+          osc.frequency.value = freq;
+          osc.type = 'sine';
+          
+          gain.gain.setValueAtTime(0.25, delay + i * 0.12);
+          gain.gain.setValueAtTime(0, delay + i * 0.12 + 0.15);
+          
+          osc.start(delay + i * 0.12);
+          osc.stop(delay + i * 0.12 + 0.15);
+        });
+      } catch (e) {}
+    }
+
+    function updateMuteButton() {
+      if (soundEnabled) {
+        muteBtn.textContent = '🔊 Sound ON';
+        muteBtn.classList.remove('muted');
+      } else {
+        muteBtn.textContent = '🔇 Sound OFF';
+        muteBtn.classList.add('muted');
+      }
+    }
+
+    muteBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(SOUND_ENABLED_KEY, soundEnabled);
+      updateMuteButton();
+      if (soundEnabled) {
+        ambientPlayed = false; // Allow ambient to replay when sound turned back on
+        playAmbientTone();
+      }
+    });
+
+    // Trigger ambient on first user interaction (answer click)
+    function setupFirstInteraction() {
+      const handler = () => {
+        if (!ambientPlayed) {
+          playAmbientTone();
+        }
+        answersEl.removeEventListener('click', handler);
+      };
+      answersEl.addEventListener('click', handler, { once: true });
+    }
+
+    updateMuteButton();
+
+    const questions = [
+      {
+        prompt: 'What is the first digit after the decimal point in π?',
+        options: ['3', '1', '4', '5'],
+        answer: '1',
+      },
+      {
+        prompt: 'Which sequence starts π correctly?',
+        options: ['3.14159', '3.14259', '3.14195', '3.14519'],
+        answer: '3.14159',
+      },
+      {
+        prompt: 'π is an example of which type of number?',
+        options: ['Rational', 'Irrational', 'Integer', 'Prime'],
+        answer: 'Irrational',
+      },
+      {
+        prompt: 'π appears in which formula?',
+        options: ['E=mc²', 'A=πr²', 'F=ma', 'P=IV'],
+        answer: 'A=πr²',
+      },
+      {
+        prompt: 'What is the common approximation of π used by many students?',
+        options: ['3.12', '3.14', '3.21', '3.41'],
+        answer: '3.14',
+      },
+      {
+        prompt: 'How many digits does π have after the decimal point?',
+        options: ['It terminates', 'It repeats', 'Infinite', '42'],
+        answer: 'Infinite',
+      },
+      {
+        prompt: 'Which of these is a famous “Pi Day”?',
+        options: ['3/14', '6/28', '1/1', '12/31'],
+        answer: '3/14',
+      },
+      {
+        prompt: 'A circle with radius 1 has circumference equal to…',
+        options: ['π', '2π', '4π', 'π²'],
+        answer: '2π',
+      },
+      {
+        prompt: 'In mathematics, π is defined as the ratio of a circle’s...',
+        options: ['area to diameter', 'circumference to diameter', 'radius to area', 'radius to circumference'],
+        answer: 'circumference to diameter',
+      },
+      {
+        prompt: 'Which of these digits does NOT appear in the first 10 digits of π (after the decimal)?',
+        options: ['2', '4', '7', '8'],
+        answer: '7',
+      },
+      {
+        prompt: 'What is the value of π to 2 decimal places?',
+        options: ['3.14', '3.15', '3.13', '3.16'],
+        answer: '3.14',
+      },
+      {
+        prompt: 'π is used in which branch of mathematics?',
+        options: ['Algebra', 'Geometry', 'Calculus', 'All of them'],
+        answer: 'All of them',
+      },
+      {
+        prompt: 'Who first calculated π to many digits?',
+        options: ['Euclid', 'Archimedes', 'Gauss', 'Newton'],
+        answer: 'Archimedes',
+      },
+      {
+        prompt: 'π is approximately equal to...',
+        options: ['22/7', '3.1416', 'Both', 'Neither'],
+        answer: 'Both',
+      },
+      {
+        prompt: 'In π, the digits never repeat in a pattern.',
+        options: ['True', 'False'],
+        answer: 'True',
+      },
+      {
+        prompt: 'What is the area of a circle with radius 2?',
+        options: ['4π', '2π', 'π', '8π'],
+        answer: '4π',
+      },
+      {
+        prompt: 'π Day is celebrated on...',
+        options: ['March 14', 'July 22', 'December 25', 'January 1'],
+        answer: 'March 14',
+      },
+      {
+        prompt: 'Which famous mathematician memorized over 20,000 digits of π?',
+        options: ['Ramanujan', 'Euler', 'Gauss', 'Fermat'],
+        answer: 'Ramanujan',
+      },
+      {
+        prompt: 'π is a...',
+        options: ['Transcendental number', 'Algebraic number', 'Rational number', 'Integer'],
+        answer: 'Transcendental number',
+      },
+      {
+        prompt: 'The symbol π was first used by...',
+        options: ['Euler', 'Leibniz', 'Descartes', 'Newton'],
+        answer: 'Euler',
+      },
+      {
+        prompt: 'What is the circumference of a circle with diameter 1?',
+        options: ['π', '2π', 'π/2', '4π'],
+        answer: 'π',
+      },
+      {
+        prompt: 'π has been calculated to how many digits?',
+        options: ['1 billion', '10 billion', '100 billion', 'Trillions'],
+        answer: 'Trillions',
+      },
+      {
+        prompt: 'In which ancient civilization was π first approximated?',
+        options: ['Egypt', 'Babylon', 'Greece', 'China'],
+        answer: 'Babylon',
+      },
+      {
+        prompt: 'π is the ratio of...',
+        options: ['Area to circumference', 'Circumference to radius', 'Diameter to radius', 'Radius to area'],
+        answer: 'Circumference to radius',
+      },
+      {
+        prompt: 'What is 22/7 approximately?',
+        options: ['3.14159', '3.14286', '3.14000', '3.15000'],
+        answer: '3.14286',
+      },
+      {
+        prompt: 'π appears in the formula for...',
+        options: ['Volume of a sphere', 'Area of a triangle', 'Perimeter of a square', 'Length of a line'],
+        answer: 'Volume of a sphere',
+      },
+    ];
+
+    let score = 0;
+    let streak = 0;
+    let best = Number(localStorage.getItem(STORAGE_KEY) || '0');
+    let questionIndex = 0;
+    let shuffledQuestions = [];
+
+    const questionEl = document.getElementById('question');
+    const answersEl = document.getElementById('answers');
+    const scoreEl = document.getElementById('score');
+    const streakEl = document.getElementById('streak');
+    const bestEl = document.getElementById('best');
+    const progressBar = document.getElementById('progressBar');
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initQuestions() {
+      shuffledQuestions = shuffle(questions);
+      questionIndex = 0;
+    }
+
+    function pickQuestion() {
+      if (questionIndex >= shuffledQuestions.length) {
+        initQuestions(); // Reset and reshuffle
+      }
+      return shuffledQuestions[questionIndex++];
+    }
+
+    function renderQuestion(q) {
+      questionEl.textContent = q.prompt;
+      answersEl.innerHTML = '';
+
+      const shuffledOptions = shuffle(q.options);
+      shuffledOptions.forEach(option => {
+        const btn = document.createElement('button');
+        btn.textContent = option;
+        btn.addEventListener('click', () => handleAnswer(option));
+        answersEl.appendChild(btn);
+      });
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const progress = ((questionIndex - 1) / shuffledQuestions.length) * 100;
+      progressBar.style.width = `${Math.min(progress, 100)}%`;
+    }
+
+    function handleAnswer(selected) {
+      const currentQ = shuffledQuestions[questionIndex - 1];
+      const buttons = Array.from(answersEl.querySelectorAll('button'));
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === currentQ.answer) {
+          btn.classList.add('correct');
+        }
+        if (btn.textContent === selected && selected !== currentQ.answer) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      if (selected === currentQ.answer) {
+        score += 10 + streak * 2; // Bonus for streak
+        streak += 1;
+        best = Math.max(best, streak);
+        playCorrectSound();
+      } else {
+        streak = 0;
+        playWrongSound();
+      }
+
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+      bestEl.textContent = best;
+      localStorage.setItem(STORAGE_KEY, String(best));
+
+      setTimeout(() => {
+        const next = pickQuestion();
+        renderQuestion(next);
+      }, 1200);
+    }
+
+    function init() {
+      initQuestions();
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+      bestEl.textContent = best;
+      renderQuestion(pickQuestion());
+      setupFirstInteraction(); // Set up ambient tone for first answer click
+    }
+
+    init();
+  </script>
+</body>
+</html>
